@@ -1,0 +1,18 @@
+[build]
+  # Only the "public" folder is served to visitors
+  publish = "public"
+  functions = "netlify/functions"
+
+  [build.environment]
+    # Short, human-picked values that Netlify's secret scanner can flag by mistake
+    SECRETS_SCAN_OMIT_KEYS = "ADMIN_SECRET,FREE_PLAYER_CODES"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Cache-Control = "no-store"

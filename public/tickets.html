@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Spectator tickets: West of England Open 2027</title>
+<meta name="claude:search" content="Buy spectator tickets for the West of England International Open at the University of Bath on 17 and 18 July 2027. Adults £5, accompanied children under 16 free."><meta name="description" content="Buy spectator tickets for the West of England International Open at the University of Bath on 17 and 18 July 2027. Adults £5, accompanied children under 16 free.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<nav><div class="w"><a class="brand" href="index.html"><img src="logo.png" alt="Western Area British Judo Association badge"><span>West of England<br>Open 2027<small>University of Bath</small></span></a><a class="btn" href="index.html">Event details</a></div></nav>
+<header><div class="w"><h1 id="title">Spectator tickets</h1><p class="lead" id="intro">Adults are £5 in advance, and children under 16 are free with an adult. A ticket covers both days, 17 and 18 July 2027.</p><p>Entering players? You can add spectators on the <a href="entry.html">entry form</a>.</p></div></header>
+<main class="tint"><div class="form" id="closed" hidden><div class="panel"><h2>Online ticket sales have closed</h2><p>Tickets cost more on the day, and entry depends on space in the hall. If you have a question, email <a href="mailto:events@wajudo.org.uk">events@wajudo.org.uk</a>.</p></div></div>
+<form class="form" id="form" novalidate>
+<p class="note" id="preview" style="margin:0" hidden><strong>Tickets are not on sale yet.</strong> You can look through the form, but nothing you type will be sent.</p>
+<p class="note" style="margin:0"><strong>Buy in advance: the cost will go up on the day.</strong> Space in the hall is limited, so if you don’t buy a ticket you may not be able to watch the judo. Online sales end on Friday 16 July 2027.</p>
+<div class="panel"><h2>How many tickets?</h2><div class="g"><div><label for="adults">Adults, 16 and over: £5 each</label><input id="adults" type="number" min="0" max="100" step="1" inputmode="numeric" value="1"></div><div><label for="children">Children under 16: free</label><input id="children" type="number" min="0" max="100" step="1" inputmode="numeric" value="0"></div></div><p class="hint">Players and matside coaches don’t need a ticket.</p></div>
+<div class="panel"><h2>Your details</h2><div class="g"><div><label for="name">Name *</label><input id="name" required autocomplete="name"></div><div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" autocomplete="tel"></div><div class="s6"><label for="email">Email address *</label><input id="email" type="email" required autocomplete="email" aria-describedby="eh"><p class="hint" id="eh">We’ll send your confirmation here. That email is your ticket, so please show it at the door on the day.</p></div></div>
+<div hidden><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div></div>
+<div class="panel"><div class="row total" style="padding-top:0"><span>Total due</span><span id="total">£5</span></div><div class="err" id="err" role="alert" hidden></div>
+<p style="margin-top:10px"><button class="btn" id="send">Continue to payment</button></p><p class="hint">Payment is taken securely by Stripe. Western Area Judo never sees your card details.</p></div></form></main>
+<footer><div class="w"><div>Questions about your tickets? <a href="mailto:events@wajudo.org.uk">events@wajudo.org.uk</a></div><a href="index.html">Back to event details</a></div></footer>
+<script src="site.js"></script><script src="tickets.js"></script></body></html>
