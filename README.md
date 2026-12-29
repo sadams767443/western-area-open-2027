@@ -28,7 +28,7 @@ Then deploy again. Never put these values in a file or on GitHub.
 |---|---|
 | `ADMIN_SECRET` | Required. A long password you make up for `admin.html` |
 | `STRIPE_SECRET_KEY` | Required. Starts `sk_test_` for testing, and `sk_live_` for real payments |
-| `FREE_PLAYER_CODES` | Optional. Codes that take the price of one single entry off, separated by commas, for example `CODE1,CODE2`. Each works on one paid entry. The code box only shows on the form when this is set |
+| `FREE_PLAYER_CODES` | Optional. Codes that take the price of one single entry off, separated by commas, for example `CODE1,CODE2`. The same code can be used on any number of entries, once on each form. To stop a code, remove it and deploy again. The code box only shows on the form when this is set |
 | `ORGANISER_EMAIL` | Optional. Where new entry notices go. Without it they go to events@wajudo.org.uk |
 | `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY`, `EMAILJS_SERVICE_ID`, `EMAILJS_ENTRANT_TEMPLATE`, `EMAILJS_ORGANISER_TEMPLATE` | Needed for confirmation emails, which spectators show at the door. See step 4 |
 | `NETLIFY_SITE_ID`, `NETLIFY_API_TOKEN` | Only if entries fail to save and the function log says `MissingBlobsEnvironmentError` |
@@ -79,7 +79,7 @@ Emails go out once an entry is paid, or when you mark it as paid in admin. Email
 - Try a free player code. The total should drop by the price of one single entry.
 - Buy spectator tickets on `/tickets.html` and check the email reads properly as a ticket.
 - Check the entry shows as paid in `admin.html`, the emails arrive and the spreadsheet opens.
-- Cancel the test entries in admin, which also frees any code they used. Then switch to the `sk_live_` key, deploy again and add the live webhook.
+- Cancel the test entries in admin. Then switch to the `sk_live_` key, deploy again and add the live webhook.
 
 While the test key is in, anyone with the link can make an entry without really paying. Don't share the link until the live key is in.
 

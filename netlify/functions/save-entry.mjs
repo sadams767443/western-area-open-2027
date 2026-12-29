@@ -14,7 +14,7 @@ export default async req => {
   if (body.website) return json({ error: 'Could not save this entry.' }, 400); // hidden box that only bots fill in
   try {
     const details = cleanDetails(body, kind), code = kind === 'entry' ? tidyCode(body.freePlayerCode) : '';
-    if (code && !(await codeIsFree(code))) return json({ error: 'That free player code is not valid, or has already been used. Please correct it or clear the box.' }, 400);
+    if (code && !codeIsFree(code)) return json({ error: 'That free player code is not valid. Please correct it or clear the box.' }, 400);
     const entry = price({ ...newIds(), kind, status: 'pending', createdAt: new Date().toISOString(), ...details, freePlayerCode: code }, site.ukToday());
     if (entry.totalGBP === 0) markPaid(entry, 0, 'free player code');
     await saveEntry(entry);

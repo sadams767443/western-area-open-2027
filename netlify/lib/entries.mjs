@@ -85,14 +85,10 @@ export const cleanDetails = (body, kind = 'entry') => {
   return { contact, coach, spectators, players };
 };
 
-// Free player codes: each one in FREE_PLAYER_CODES takes the price of one single entry off, on one paid entry.
-// A code can be used again if the entry that used it is cancelled.
+// Free player codes: each one in FREE_PLAYER_CODES takes the price of one single entry off.
+// The same code can be used on any number of entries, but only once on each form.
 export const tidyCode = code => text(code, 60).toUpperCase();
-export const codeIsFree = async (code, exceptEntry) => {
-  const tidy = tidyCode(code), codes = (process.env.FREE_PLAYER_CODES || '').split(',').map(tidyCode).filter(Boolean);
-  if (!tidy || !codes.includes(tidy)) return false;
-  return !(await allEntries()).some(e => e.status === 'paid' && e.freePlayerCode === tidy && e.entryId !== exceptEntry);
-};
+export const codeIsFree = code => !!tidyCode(code) && (process.env.FREE_PLAYER_CODES || '').split(',').map(tidyCode).includes(tidyCode(code));
 // Works out every fee at the price on entry.priceDay. An unpaid entry moves to today's price when it is
 // paid for, so an entry left unpaid past the early bird date does not keep the early bird price.
 export const price = (entry, day = entry.priceDay) => {

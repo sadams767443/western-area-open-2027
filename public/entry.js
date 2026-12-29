@@ -92,7 +92,7 @@ const applyCode = async () => {
   try {
     const { valid } = await post('apply-discount', { code });
     if ($('free_code').value.trim() !== code) return false;
-    freeCode = valid ? code : ''; $('fmsg').textContent = valid ? 'Code applied.' : 'That code is not valid, or has already been used.';
+    freeCode = valid ? code : ''; $('fmsg').textContent = valid ? 'Code applied.' : 'That code is not valid.';
   } catch { $('fmsg').textContent = 'We could not check that code. Please try again.'; }
   update(); return !!freeCode;
 };

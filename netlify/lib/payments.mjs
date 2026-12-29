@@ -1,5 +1,5 @@
 import site from '../../public/site.js';
-import { codeIsFree, isClosed, loadEntry, markPaid, price, saveEntry, validId } from './entries.mjs';
+import { isClosed, loadEntry, markPaid, price, saveEntry, validId } from './entries.mjs';
 import { sendEmails } from './email.mjs';
 
 // Card payment, and with it the entry form, is on once the Stripe key is in Netlify
@@ -31,7 +31,6 @@ export const paymentPage = async (entry, origin) => {
     }
   }
   if (isClosed(entry.kind)) throw Object.assign(new Error(entry.kind === 'tickets' ? 'Ticket sales have closed, so these tickets can no longer be paid for online.' : 'Entries are now closed, so this entry can no longer be paid for online.'), { forVisitor: true });
-  if (entry.freePlayerCode && !(await codeIsFree(entry.freePlayerCode, entry.entryId))) throw Object.assign(new Error('That free player code has already been used on another entry.'), { forVisitor: true });
   const back = `${origin}/thankyou.html?entry_id=${entry.entryId}`, n = entry.players.length;
   const made = await stripe('', {
     mode: 'payment', 'payment_method_types[0]': 'card', client_reference_id: entry.entryId, customer_email: entry.contact.email,
