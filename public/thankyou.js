@@ -25,6 +25,7 @@ const show = e => {
   document.querySelectorAll('.amount').forEach(x => { x.textContent = money(e.totalGBP); });
   $('mail').textContent = e.emailed ? 'We have also emailed you these details.' : 'Please print this page or take a screenshot for your records.';
   $('details').hidden = false;
+  $('junk').hidden = e.status !== 'paid';
   if (e.status === 'paid' && e.tickets) {
     $('seats').textContent = e.tickets + '.'; $('doorname').textContent = 'Booked by ' + e.name + '.'; $('door').hidden = false;
     $('doormsg').textContent = e.emailed ? 'Please show your confirmation email at the door, on your phone or printed.' : 'We could not confirm that your email was sent, so please print this page or take a screenshot, and show it at the door.';

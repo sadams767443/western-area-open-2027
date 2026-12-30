@@ -58,7 +58,7 @@ const update = () => {
     p.querySelector('.rm').hidden = all().length === 1;
     p.querySelector('.rm').setAttribute('aria-label', `Remove player ${i + 1}`);
     const name = `${val(p, 'first')} ${val(p, 'last')}`.trim() || `Player ${i + 1}`;
-    $('sum').append(row(ok ? `${name}: ${names.join(', ')}` : name, ok ? `£${fee}` : '–'));
+    $('sum').append(row(ok ? `${name}: ${eventsText({ events: c.events.filter(e => names.includes(e.name)) })}` : name, ok ? `£${fee}` : '–'));
     due += fee;
   });
   const off = freeCode && due ? feeFor(1, ukToday()) : 0;
