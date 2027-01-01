@@ -17,6 +17,7 @@ const field = (label, value, opts) => {
   if (opts === 'number') input.step = '0.1';
   return { node: el('div', {}, el('label', {}, label, input)), get: () => input.value.trim() };
 };
+const tickBox = (label, on) => { const input = el('input', { type: 'checkbox', checked: !!on }); return { node: el('div', { className: 's6' }, el('label', { className: 'check' }, input, el('span', { textContent: label }))), get: () => input.checked }; };
 // Tick boxes for the events a player is in
 const eventBoxes = chosen => {
   const boxes = EVENTS.map(v => el('input', { type: 'checkbox', value: v.name, checked: chosen.includes(v.name) }));
@@ -29,8 +30,8 @@ const card = e => {
   const pay = e.status === 'paid' ? `Paid £${e.amountPaidGBP}` : `Owes £${e.totalGBP}`;
   const edit = el('button', { className: 'btn', type: 'button', textContent: 'Edit entry' });
   const node = el('div', { className: 'panel' },
-    el('h2', { textContent: `${e.contact.name}, ${e.kind === 'tickets' ? 'spectator tickets' : e.contact.club}` }),
-    el('p', {}, el('strong', { textContent: `${e.reference}: ${e.status}. ` }), pay + (e.freePlayerCode ? ` with free player code ${e.freePlayerCode}` : '')),
+    el('h2', { textContent: `${e.contact.name}, ${e.kind === 'tickets' ? 'spectator tickets' : e.contact.club}${e.kind === 'camp' ? ', training camp' : ''}` }),
+    el('p', {}, el('strong', { textContent: `${e.reference}: ${e.status}. ` }), pay + (e.freePlayerCode ? ` with free player code ${e.freePlayerCode}` : '') + (e.addedTo ? `. Players taken from ${e.addedTo}` : '')),
     el('p', { textContent: [e.contact.email, e.contact.phone].filter(Boolean).join(', ') + (e.kind === 'tickets' ? '' : `. ${e.contact.county}, ${e.contact.country}. Club coach: ${e.contact.clubCoach || 'not given'}`) + `. Spectators: ${ticketsText(e.spectators) || 'none'}.` }),
     el('ul', {}, ...e.players.map(p => el('li', { textContent: `${p.firstName} ${p.lastName}: ${p.sex}, ${eventsText(p)} (${p.weight}kg, ${p.grade}, ${p.licenceBody})` }))),
     e.coach ? el('p', { textContent: `Matside coach: ${e.coach.name}, licence ${e.coach.licenceNumber}, ${e.coach.club}, ${e.coach.phone}` }) : '',
@@ -57,13 +58,13 @@ const card = e => {
   edit.onclick = () => {
     const p = e.contact, only = e.kind === 'tickets', status = field('Status', e.status, ['pending', 'paid', 'cancelled']);
     const pf = only ? { name: field('Name', p.name), phone: field('Contact number', p.phone), email: field('Email', p.email, 'email') } : { name: field('Name', p.name), club: field('Club', p.club), county: field('County or region', p.county), country: field('Country', p.country), clubCoach: field('Club coach', p.clubCoach), phone: field('Contact number', p.phone), email: field('Email', p.email, 'email'), supportRequest: field('Support needed', p.supportRequest) };
-    const c = e.coach || {}, cf = { name: field('Coach name', c.name), licenceNumber: field('Coach licence', c.licenceNumber), club: field('Coach club', c.club), phone: field('Coach number', c.phone) };
-    const sf = { adults: field('Adult spectators', e.spectators.adults, 'number'), children: field('Spectators under 16', e.spectators.children, 'number') };
-    const players = e.players.map(x => ({ firstName: field('First name', x.firstName), lastName: field('Last name', x.lastName), sex: field('Gender', x.sex, ['Male', 'Female']), dob: field('Date of birth', x.dob, 'date'), weight: field('Weight (kg)', x.weight, 'number'), grade: field('Grade', x.grade, GRADES), licenceBody: field('Licensing body', x.licenceBody, LICENCES), licenceNumber: field('Licence number', x.licenceNumber), licenceExpiry: field('Licence expiry', x.licenceExpiry, 'date'), events: eventBoxes(x.events.map(v => v.name)) }));
+    const c = e.coach || {}, cf = e.kind === 'camp' ? {} : { name: field('Coach name', c.name), licenceNumber: field('Coach licence', c.licenceNumber), club: field('Coach club', c.club), phone: field('Coach number', c.phone) };
+    const sf = e.kind === 'camp' ? {} : { adults: field('Adult spectators', e.spectators.adults, 'number'), children: field('Spectators under 16', e.spectators.children, 'number') };
+    const players = e.players.map(x => ({ firstName: field('First name', x.firstName), lastName: field('Last name', x.lastName), sex: field('Gender', x.sex, ['Male', 'Female']), dob: field('Date of birth', x.dob, 'date'), weight: field('Weight (kg)', x.weight, 'number'), grade: field('Grade', x.grade, GRADES), licenceBody: field('Licensing body', x.licenceBody, LICENCES), licenceNumber: field('Licence number', x.licenceNumber), licenceExpiry: field('Licence expiry', x.licenceExpiry, 'date'), ...(e.kind === 'camp' ? {} : { events: eventBoxes(x.events.map(v => v.name)) }), camp: tickBox('Training camp', x.camp) }));
     const grid = o => el('div', { className: 'g' }, ...Object.values(o).map(f => f.node)), read = o => Object.fromEntries(Object.entries(o).map(([k, f]) => [k, f.get()]));
     const save = el('button', { className: 'btn', type: 'submit', textContent: 'Save changes' }), cancel = el('button', { className: 'btn add', type: 'button', textContent: 'Cancel', style: 'width:auto;margin-left:10px' }), err = el('div', { className: 'err', hidden: true });
     err.setAttribute('role', 'alert');
-    const form = el('form', { className: 'panel', noValidate: true }, el('h2', { textContent: 'Editing ' + e.reference }), grid({ status, ...pf, ...sf }), ...(only ? [] : [el('h3', { textContent: 'Matside coach (leave all four empty if none)', style: 'margin-top:22px' }), grid(cf)]),
+    const form = el('form', { className: 'panel', noValidate: true }, el('h2', { textContent: 'Editing ' + e.reference }), grid({ status, ...pf, ...sf }), ...(only || e.kind === 'camp' ? [] : [el('h3', { textContent: 'Matside coach (leave all four empty if none)', style: 'margin-top:22px' }), grid(cf)]),
       ...players.flatMap((x, i) => [el('h3', { textContent: `Player ${i + 1}`, style: 'margin-top:22px' }), grid(x)]), err, el('p', { style: 'margin-top:20px' }, save, cancel));
     cancel.onclick = () => form.replaceWith(node);
     form.onsubmit = ev => {
@@ -80,8 +81,8 @@ $('find').onsubmit = async ev => {
   ev.preventDefault(); say('Searching'); $('results').replaceChildren();
   try {
     const { entries } = await (await call('admin-search-entries', { q: $('q').value })).json(), live = entries.filter(e => e.status !== 'cancelled');
-    const players = live.flatMap(e => e.players), count = n => players.filter(p => p.events.some(v => v.name === n)).length;
-    say(`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}. Not counting cancelled ones: ${players.length} ${players.length === 1 ? 'player' : 'players'} (${EVENTS.map(v => `${v.name} ${count(v.name)}`).join(', ')}) and spectators: ${ticketsText({ adults: live.reduce((n, e) => n + e.spectators.adults, 0), children: live.reduce((n, e) => n + e.spectators.children, 0) }) || 'none'}.`);
+    const players = live.filter(e => e.kind !== 'camp').flatMap(e => e.players), camp = live.flatMap(e => e.players).filter(p => p.camp).length, count = n => players.filter(p => p.events.some(v => v.name === n)).length;
+    say(`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}. Not counting cancelled ones: ${players.length} ${players.length === 1 ? 'player' : 'players'} (${EVENTS.map(v => `${v.name} ${count(v.name)}`).join(', ')}), ${camp} on the training camp, and spectators: ${ticketsText({ adults: live.reduce((n, e) => n + e.spectators.adults, 0), children: live.reduce((n, e) => n + e.spectators.children, 0) }) || 'none'}.`);
     $('results').replaceChildren(...entries.map(card));
   } catch (x) { say(x.message, true); }
 };

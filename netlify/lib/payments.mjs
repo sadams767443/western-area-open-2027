@@ -1,5 +1,5 @@
 import site from '../../public/site.js';
-import { isClosed, loadEntry, markPaid, price, saveEntry, validId } from './entries.mjs';
+import { closedText, isClosed, loadEntry, markPaid, price, saveEntry, validId } from './entries.mjs';
 import { sendEmails } from './email.mjs';
 
 // Card payment, and with it the entry form, is on once the Stripe key is in Netlify
@@ -30,13 +30,13 @@ export const paymentPage = async (entry, origin) => {
       await stripe(`/${encodeURIComponent(old.id)}/expire`, {}); // the total has changed since
     }
   }
-  if (isClosed(entry.kind)) throw Object.assign(new Error(entry.kind === 'tickets' ? 'Ticket sales have closed, so these tickets can no longer be paid for online.' : 'Entries are now closed, so this entry can no longer be paid for online.'), { forVisitor: true });
-  const back = `${origin}/thankyou.html?entry_id=${entry.entryId}`, n = entry.players.length;
+  if (isClosed(entry.kind)) throw Object.assign(new Error(`${closedText(entry.kind)}, so this can no longer be paid for online.`), { forVisitor: true });
+  const back = `${origin}/thankyou.html?entry_id=${entry.entryId}`, n = entry.players.length, camp = entry.players.filter(p => p.camp).length;
   const made = await stripe('', {
     mode: 'payment', 'payment_method_types[0]': 'card', client_reference_id: entry.entryId, customer_email: entry.contact.email,
     'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'gbp', 'line_items[0][price_data][unit_amount]': pence,
     'line_items[0][price_data][product_data][name]': site.EVENT_NAME,
-    'line_items[0][price_data][product_data][description]': [`${entry.reference}:`, [n && `${n} ${n === 1 ? 'player' : 'players'}`, site.ticketsText(entry.spectators) && `spectators: ${site.ticketsText(entry.spectators)}`, entry.freePlayerCode && 'free player code used'].filter(Boolean).join(', ')].join(' '),
+    'line_items[0][price_data][product_data][description]': [`${entry.reference}:`, [n && entry.kind !== 'camp' && `${n} ${n === 1 ? 'player' : 'players'}`, camp && `training camp for ${camp}`, site.ticketsText(entry.spectators) && `spectators: ${site.ticketsText(entry.spectators)}`, entry.freePlayerCode && 'free player code used'].filter(Boolean).join(', ')].join(' '),
     'payment_intent_data[description]': `${site.EVENT_NAME}: ${entry.reference}`,
     success_url: back, cancel_url: back,
     expires_at: Math.floor(Date.now() / 1000) + 3600, // the payment page stays open for an hour

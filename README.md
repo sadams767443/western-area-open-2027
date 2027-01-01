@@ -86,6 +86,8 @@ While the test key is in, anyone with the link can make an entry without really 
 ## 6. Running the event
 
 - **Spectators at the door:** the spreadsheet has a "Spectators" sheet with paid tickets by surname. Check the reference on each person's email against it and tick them off, as an email can be forwarded. You can also search a name or reference in admin.
+- **Training camp:** players can be added on the entry form, or later on `/camp.html`, until the end of Thursday 1 July 2027. The fee is `CAMP_FEE` in `public/site.js`, and is also written on the pages. The spreadsheet has a "Training camp" sheet with every paid place. Camp-only bookings are on that sheet and not on "Entries".
+- **Finding an earlier entry for the camp** needs the reference and the email address used on it. Only names are shown. If a parent cannot match them, search for them in admin, or they can type the details in.
 - **Ticket sales** online end at midnight UK time at the end of Friday 16 July 2027, because the price goes up on the day. The adult price is `ADULT_TICKET` in `public/site.js`. The wording on the pages is ordinary text, so change both.
 - **Entries:** open `/admin.html`, enter the admin key and choose "Show entries". You can edit, mark as paid, cancel, or download the spreadsheet (one row for each event a player enters, so you can filter by event for the draw).
 - **Cancelling** an entry here does not refund it. Do refunds in Stripe.

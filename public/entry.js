@@ -19,14 +19,18 @@ const check = p => {
   const byAge = eventsFor(dob);
   if (!byAge.length) return { msg: `Aged ${age} on 17 July 2027. Players must be at least 8 on the day, so this player cannot be entered.`, bad: true };
   if (!sex || !weightOk(w) || !grade) return { msg: 'Add gender, weight and grade to see the events.' };
+  if (age < KYU_AGE && /kyu/.test(grade)) return { msg: 'Players must be aged 14 or over on 17 July 2027 to have a kyu grade. Please check the grade and date of birth.', bad: true };
   const open = eventsFor(dob, grade);
-  if (!open.length) return { msg: 'Seniors must be 5th kyu (yellow belt) or higher, so this player cannot be entered.', bad: true };
+  // Says why an event that fits their age is not on the list
+  const words = list => list.map(e => `${e.name} (${e.needs})`).join(', ');
+  if (!open.length) return { msg: `This grade does not fit the events for their age: ${words(byAge)}. Please check the grade and date of birth.`, bad: true };
   const events = open.map(e => ({ name: e.name, level: e.level, day: e.day, weight: weightFor(e, sex, w) }));
   if (events.some(e => !e.weight)) return { msg: `The minimum weight for ${sex === 'Male' ? 'boys is 24' : 'girls is 25'}kg, so this player cannot be entered.`, bad: true };
-  return { msg: '', events };
+  const missing = words(byAge.filter(e => e.from && !open.includes(e))); // their own age groups, not Seniors
+  return { msg: '', events, note: missing && ` Not available at this grade: ${missing}.` };
 };
 // Shows a tick box for each event the player can enter, keeping any already ticked
-const drawEvents = (p, events = []) => {
+const drawEvents = (p, events = [], note) => {
   const set = p.querySelector('.events'), key = JSON.stringify(events);
   set.hidden = !events.length; set.querySelector('.hint').hidden = events.length < 2;
   if (set.dataset.key === key) return;
@@ -34,9 +38,29 @@ const drawEvents = (p, events = []) => {
   set.querySelectorAll('.check').forEach(x => x.remove());
   for (const e of events) {
     const label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span'), name = document.createElement('strong');
-    label.className = 'check'; input.type = 'checkbox'; input.value = e.name; input.checked = events.length === 1 || had.includes(e.name);
+    label.className = 'check'; input.type = 'checkbox'; input.value = e.name; input.checked = (events.length === 1 && !note) || had.includes(e.name);
     name.textContent = `${e.name}, ${e.weight}`; text.append(name, ` ${e.day}. ${e.level}.`); label.append(input, text); set.append(label);
   }
+};
+// Whether a player can come to the camp, and if not, why
+const campFor = p => {
+  const dob = readDate(p, 'dob'), grade = val(p, 'grade');
+  return dob && grade ? campProblem(dob, grade) : 'Add their date of birth and grade first.';
+};
+const inCamp = p => !!p.dataset.camp && !campFor(p);
+const nameOf = (p, i) => `${val(p, 'first')} ${val(p, 'last')}`.trim() || `Player ${i + 1}`;
+// Shows one camp tick box for each player. Redrawn only when a name or reason changes.
+const drawCamp = () => {
+  const key = JSON.stringify(all().map((p, i) => [nameOf(p, i), campFor(p)]));
+  if ($('camplist').dataset.key === key) return;
+  $('camplist').dataset.key = key;
+  $('camplist').replaceChildren(...all().map((p, i) => {
+    const label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span'), name = document.createElement('strong'), why = campFor(p);
+    label.className = 'check'; input.type = 'checkbox'; input.disabled = !!why; input.checked = inCamp(p);
+    input.onchange = () => { if (input.checked) p.dataset.camp = 'yes'; else delete p.dataset.camp; update(); };
+    name.textContent = nameOf(p, i); text.append(name, why ? `. ${why}` : `, £${CAMP_FEE}`); label.append(input, text);
+    return label;
+  }));
 };
 const row = (a, b) => {
   const r = document.createElement('div'); r.className = 'row';
@@ -44,12 +68,12 @@ const row = (a, b) => {
   return r;
 };
 const update = () => {
-  let due = 0; $('sum').replaceChildren();
+  let due = 0, fees = 0; $('sum').replaceChildren();
   all().forEach((p, i) => {
     const c = check(p), a = p.querySelector('.age'), exp = parseDate(readDate(p, 'exp'));
-    drawEvents(p, c.events);
+    drawEvents(p, c.events, c.note);
     const names = c.events ? picked(p) : [], ok = names.length > 0 && names.length <= MAX_EVENTS, fee = ok ? feeFor(names.length, ukToday()) : 0;
-    let msg = c.msg || (ok ? `${names.length === 1 ? 'One event' : names.length === 2 ? 'Two events' : 'Three events'}: £${fee}. Weight categories are confirmed at weigh-in.` : names.length ? 'Please choose no more than three events.' : 'Tick at least one event.');
+    let msg = c.msg || (ok ? `${names.length === 1 ? 'One event' : names.length === 2 ? 'Two events' : 'Three events'}: £${fee}. Weight categories are confirmed at weigh-in.` : names.length ? 'Please choose no more than three events.' : 'Tick at least one event.') + (c.note || '');
     if (exp !== null && exp < LAST_DAY) msg += ' The licence runs out before the event, so please renew it in time and bring the new one.';
     if (val(p, 'body') === 'Overseas federation') msg += ' Overseas players must bring a letter of authority or licence from their governing body, and proof of personal liability and medical insurance.';
     if (a.textContent !== msg) a.textContent = msg;
@@ -57,11 +81,13 @@ const update = () => {
     p.querySelector('h2').textContent = `Player ${i + 1}`;
     p.querySelector('.rm').hidden = all().length === 1;
     p.querySelector('.rm').setAttribute('aria-label', `Remove player ${i + 1}`);
-    const name = `${val(p, 'first')} ${val(p, 'last')}`.trim() || `Player ${i + 1}`;
+    const name = nameOf(p, i);
     $('sum').append(row(ok ? `${name}: ${eventsText({ events: c.events.filter(e => names.includes(e.name)) })}` : name, ok ? `£${fee}` : '–'));
-    due += fee;
+    due += fee; fees += fee;
+    if (inCamp(p)) { $('sum').append(row(`${name}: Training camp`, `£${CAMP_FEE}`)); due += CAMP_FEE; }
   });
-  const off = freeCode && due ? feeFor(1, ukToday()) : 0;
+  drawCamp();
+  const off = freeCode && fees ? feeFor(1, ukToday()) : 0;
   if (off) $('sum').append(row('Free player code', `-£${off}`));
   const seats = { adults: +$('adults').value, children: +$('children').value }, seatsOk = $('adults').checkValidity() && $('children').checkValidity();
   const seatsDue = seatsOk ? seats.adults * ADULT_TICKET : 0;
@@ -149,7 +175,7 @@ $('form').addEventListener('submit', async e => {
     const names = picked(p);
     if (!names.length || names.length > MAX_EVENTS) { problem([], `Player ${i + 1}: please tick between one and three events.`); p.querySelector('.events input').focus(); return; }
     if (parseDate(exp) === null) return problem([get(p, 'expD')], `Player ${i + 1}: that licence expiry date is not a real date.`);
-    players.push({ firstName: val(p, 'first'), lastName: val(p, 'last'), sex: val(p, 'gender'), dob: readDate(p, 'dob'), weight, grade: val(p, 'grade'), events: names, licenceBody: val(p, 'body'), licenceNumber: val(p, 'licence'), licenceExpiry: exp });
+    players.push({ firstName: val(p, 'first'), lastName: val(p, 'last'), sex: val(p, 'gender'), dob: readDate(p, 'dob'), weight, grade: val(p, 'grade'), events: names, camp: inCamp(p), licenceBody: val(p, 'body'), licenceNumber: val(p, 'licence'), licenceExpiry: exp });
   }
   $('send').disabled = true; $('send').textContent = 'Sending';
   if (!live && !(await checkLive())) {

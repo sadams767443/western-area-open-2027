@@ -18,7 +18,9 @@ const show = e => {
   }));
   const line = (a, b) => { const r = document.createElement('div'); r.className = 'row'; for (const t of [a, b]) { const s = document.createElement('span'); s.textContent = t; r.append(s); } $('list').append(r); };
   if (e.tickets) line('Spectators: ' + e.tickets, e.ticketsGBP ? money(e.ticketsGBP) : 'Free');
-  const only = e.kind === 'tickets';
+  const only = e.kind === 'tickets', camp = e.kind === 'camp', word = only || camp ? 'order' : 'entry';
+  $('camp').hidden = e.status !== 'paid' || !e.players.some(p => p.camp);
+  if (camp) $('dh').textContent = 'Players booked';
   if (only) $('dh').textContent = 'Your order';
   if (e.discountGBP) { const f = document.createElement('div'); f.className = 'row'; for (const t of ['Free player code', '-' + money(e.discountGBP)]) { const s = document.createElement('span'); s.textContent = t; f.append(s); } $('list').append(f); }
   document.querySelectorAll('.ref').forEach(x => { x.textContent = e.reference; });
@@ -31,11 +33,12 @@ const show = e => {
     $('doormsg').textContent = e.emailed ? 'Please show your confirmation email at the door, on your phone or printed.' : 'We could not confirm that your email was sent, so please print this page or take a screenshot, and show it at the door.';
   }
   if (e.status === 'paid' && only) say('You have your tickets', 'Thank you, your payment is complete. See you in Bath.');
+  else if (e.status === 'paid' && camp) say('Camp place booked', 'Thank you, your booking is complete. See you in Bath on 19 and 20 July 2027.');
   else if (e.status === 'paid') { say('You are entered', 'Thank you, your entry is complete. See you in Bath on 17 and 18 July 2027.'); $('next').hidden = false; }
-  else if (e.status === 'cancelled') say(only ? 'Tickets cancelled' : 'Entry cancelled', `This ${only ? 'order' : 'entry'} has been cancelled. Please email us if that is not right.`);
-  else if (e.closed) say('Payment not completed', (only ? 'Ticket sales have closed' : 'Entries are now closed') + ' and we have not received a payment. If you have just paid, wait a minute and refresh this page. Otherwise, please email events@wajudo.org.uk.');
+  else if (e.status === 'cancelled') say(only ? 'Tickets cancelled' : camp ? 'Booking cancelled' : 'Entry cancelled', `This ${word} has been cancelled. Please email us if that is not right.`);
+  else if (e.closed) say('Payment not completed', (only ? 'Ticket sales have closed' : camp ? 'Camp bookings have closed' : 'Entries are now closed') + ' and we have not received a payment. If you have just paid, wait a minute and refresh this page. Otherwise, please email events@wajudo.org.uk.');
   else if (!e.canPay) say('Entry received', 'Your entry is saved. Card payment is not switched on yet, so there is nothing to pay today. We will contact you when it is ready.');
-  else { say('Payment not completed', `Your ${only ? 'order' : 'entry'} is saved, but we have not received your payment yet.`); $('card').hidden = false; }
+  else { say('Payment not completed', `Your ${word} is saved, but we have not received your payment yet.`); $('card').hidden = false; }
 };
 $('print').onclick = () => print();
 $('retry').onclick = async () => {
